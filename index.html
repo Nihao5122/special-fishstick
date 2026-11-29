@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#05070d" />
+    <meta name="description" content="星隙拦截：一款原生 Canvas 深空飞行射击游戏。驾驶拦截机，击穿敌方编队，活下去。" />
+    <title>星隙拦截 · VOID INTERCEPTOR</title>
+    <link rel="stylesheet" href="styles/main.css" />
+  </head>
+  <body>
+    <div class="ambient-grid" aria-hidden="true"></div>
+    <main class="arcade">
+      <header class="masthead">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
+            <path d="M22 3 29 17 41 24 29 25 26 39 22 34 18 39 15 25 3 24 15 17Z" />
+            <path d="M22 10v19M12 22h20" />
+          </svg>
+          <div>
+            <p class="eyebrow">ORBITAL DEFENCE / ARCADE 01</p>
+            <h1>星隙拦截 <span>VOID INTERCEPTOR</span></h1>
+          </div>
+        </div>
+        <div class="system-status">
+          <span class="status-light"></span>
+          <span>SYSTEM READY</span>
+          <span class="version">V.01.84</span>
+        </div>
+      </header>
+
+      <section class="game-layout" aria-label="星隙拦截游戏区域">
+        <div class="game-column">
+          <div class="cabinet" id="cabinet">
+            <span class="frame-corner corner-tl" aria-hidden="true"></span>
+            <span class="frame-corner corner-tr" aria-hidden="true"></span>
+            <span class="frame-corner corner-bl" aria-hidden="true"></span>
+            <span class="frame-corner corner-br" aria-hidden="true"></span>
+
+            <canvas id="gameCanvas" width="960" height="640" tabindex="0" aria-label="飞机大战画布，使用鼠标、触控或方向键移动，空格射击"></canvas>
+
+            <div class="hud" id="hud">
+              <div class="hud-block score-block">
+                <span class="hud-label">SCORE / 作战得分</span>
+                <strong class="score-value" id="scoreValue">000000</strong>
+              </div>
+              <div class="wave-block">
+                <span id="waveValue">WAVE 01</span>
+                <span class="combo-value" id="comboValue">COMBO ×1</span>
+              </div>
+              <div class="hud-block lives-block">
+                <span class="hud-label">HULL / 机体完整度</span>
+                <div class="life-pips" id="lifePips" aria-label="生命值 3"></div>
+              </div>
+            </div>
+
+            <div class="powerup-strip" aria-label="当前增益状态">
+              <div class="power-pill" id="doubleStatus">
+                <span class="power-symbol">II</span>
+                <span class="power-copy"><b>DUAL</b><small>STANDBY</small></span>
+                <i></i>
+              </div>
+              <div class="power-pill" id="shieldStatus">
+                <span class="power-symbol">O</span>
+                <span class="power-copy"><b>AEGIS</b><small>STANDBY</small></span>
+                <i></i>
+              </div>
+              <div class="power-pill" id="speedStatus">
+                <span class="power-symbol">&gt;&gt;</span>
+                <span class="power-copy"><b>THRUST</b><small>STANDBY</small></span>
+                <i></i>
+              </div>
+            </div>
+
+            <div class="damage-flash" id="damageFlash" aria-hidden="true"></div>
+
+            <div class="overlay active" id="menuOverlay">
+              <div class="overlay-content menu-content">
+                <p class="overlay-kicker">// FLIGHT DIRECTIVE 001</p>
+                <div class="reticle" aria-hidden="true"><span></span><i></i></div>
+                <h2>星隙拦截</h2>
+                <p class="english-title">VOID INTERCEPTOR</p>
+                <p class="mission-copy">敌方编队已穿越外环防线。<br />进入星隙，截断攻势，保持机体完整。</p>
+                <div class="mission-tags"><span>单人任务</span><span>无限波次</span><span>动态增益</span></div>
+                <button class="primary-button" id="startBtn" type="button">
+                  <span>开始任务</span><kbd>ENTER</kbd>
+                </button>
+                <p class="overlay-hint">移动鼠标控制战机 · 单击或空格开火</p>
+              </div>
+            </div>
+
+            <div class="overlay" id="pauseOverlay">
+              <div class="overlay-content compact-content">
+                <p class="overlay-kicker">// FLIGHT SUSPENDED</p>
+                <h2>任务暂停</h2>
+                <p class="english-title">STANDING BY</p>
+                <p class="mission-copy">推进器已降至待机功率。<br />准备好后返回交战区域。</p>
+                <button class="primary-button" id="resumeBtn" type="button"><span>继续任务</span><kbd>P</kbd></button>
+                <button class="text-button" id="pauseRestartBtn" type="button">重新开始本次任务</button>
+              </div>
+            </div>
+
+            <div class="overlay" id="gameoverOverlay">
+              <div class="overlay-content compact-content gameover-content">
+                <p class="overlay-kicker danger">// SIGNAL LOST</p>
+                <h2>机体损毁</h2>
+                <p class="english-title">MISSION TERMINATED</p>
+                <div class="final-score"><span>FINAL SCORE</span><strong id="finalScore">000000</strong><small id="newRecord">任务数据已归档</small></div>
+                <div class="result-grid">
+                  <div><span>抵达波次</span><b id="finalWave">01</b></div>
+                  <div><span>击毁目标</span><b id="finalKills">0</b></div>
+                  <div><span>最高连杀</span><b id="finalCombo">0</b></div>
+                </div>
+                <button class="primary-button" id="restartBtn" type="button"><span>再次出击</span><kbd>ENTER</kbd></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-deck">
+            <div class="control-legend">
+              <span><kbd>鼠标</kbd> / <kbd>WASD</kbd> 移动</span>
+              <span><kbd>SPACE</kbd> 开火</span>
+              <span><kbd>P</kbd> 暂停</span>
+            </div>
+            <div class="deck-actions">
+              <button id="soundBtn" class="deck-button" type="button" aria-pressed="false"><span class="sound-indicator"></span>SOUND ON</button>
+              <button id="pauseBtn" class="deck-button" type="button">PAUSE</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="mission-rail" aria-label="任务信息">
+          <section class="rail-section telemetry-section">
+            <div class="rail-heading"><span>LIVE TELEMETRY</span><i></i></div>
+            <div class="sector-code">SECTOR <strong>NGC–2048</strong></div>
+            <dl class="telemetry-list">
+              <div><dt>任务状态</dt><dd id="missionState">等待出击</dd></div>
+              <div><dt>威胁等级</dt><dd id="threatLevel">LOW / 01</dd></div>
+              <div><dt>最高纪录</dt><dd id="highScore">000000</dd></div>
+            </dl>
+          </section>
+
+          <section class="rail-section">
+            <div class="rail-heading"><span>FIELD MODULES</span><small>随机掉落</small></div>
+            <div class="module-item">
+              <span class="module-icon">II</span>
+              <div><h3>双联机炮</h3><p>DUAL CANNON · 12 SEC</p></div>
+            </div>
+            <div class="module-item">
+              <span class="module-icon shield-icon">O</span>
+              <div><h3>相位护盾</h3><p>AEGIS SHIELD · 8 SEC</p></div>
+            </div>
+            <div class="module-item amber-module">
+              <span class="module-icon">&gt;&gt;</span>
+              <div><h3>引擎超载</h3><p>OVERDRIVE · 8 SEC</p></div>
+            </div>
+          </section>
+
+          <section class="rail-section intel-section">
+            <div class="rail-heading"><span>PILOT MANUAL</span><small>01 / 01</small></div>
+            <p>持续击毁敌机可提升连杀倍率。相位护盾生效时可抵消撞击与敌弹伤害。</p>
+            <div class="key-row"><span>静音</span><kbd>M</kbd></div>
+            <div class="key-row"><span>暂停 / 继续</span><kbd>ESC</kbd></div>
+          </section>
+
+          <div class="rail-footer"><span>CANVAS 2D</span><span>60 FPS</span><span>LOCAL SAVE</span></div>
+        </aside>
+      </section>
+
+      <footer class="page-footer"><span>FLIGHT SYSTEM // ONLINE</span><span>建议佩戴耳机以获得完整作战体验</span></footer>
+    </main>
+    <div class="sr-only" id="announcer" aria-live="polite"></div>
+    <script src="game.js"></script>
+  </body>
+</html>
